@@ -1,0 +1,119 @@
+<form class="sdm-dashboard-form">
+  <header class="sdm-hero">
+    <div>
+      <p class="sdm-kicker">{{localize "scene-dashboard-manager.ui.kicker"}}</p>
+      <h1>{{localize "scene-dashboard-manager.title"}}</h1>
+      <p>{{localize "scene-dashboard-manager.ui.subtitle"}}</p>
+    </div>
+    <aside class="sdm-current-brief">
+      <span>{{localize "scene-dashboard-manager.ui.currentScene"}}</span>
+      {{#if hasActiveScene}}
+        <strong>{{activeScene.name}}</strong>
+        <p><i class="{{nextTransitionIcon}}"></i> {{nextTransitionLabel}} → {{nextSceneName}}</p>
+        <button type="button" class="sdm-primary-action js-transition-active-next" {{#unless nextSceneId}}disabled{{/unless}}>{{localize "scene-dashboard-manager.button.goToNext"}}</button>
+      {{else}}
+        <strong>{{localize "scene-dashboard-manager.ui.noActiveScene"}}</strong>
+        <p>{{localize "scene-dashboard-manager.ui.noActiveSceneHelp"}}</p>
+      {{/if}}
+    </aside>
+  </header>
+
+  {{#unless isGM}}
+    <section class="sdm-panel sdm-warning-panel">
+      <h2>{{localize "scene-dashboard-manager.warning.gmOnlyTitle"}}</h2>
+      <p>{{localize "scene-dashboard-manager.warning.gmOnly"}}</p>
+    </section>
+  {{else}}
+    <section class="sdm-toolbar sdm-panel">
+      <label>
+        <span>{{localize "scene-dashboard-manager.field.search"}}</span>
+        <div class="sdm-search-box">
+          <input type="search" class="js-search-scenes" value="{{layout.search}}" placeholder='{{localize "scene-dashboard-manager.field.searchPlaceholder"}}' />
+          <button type="button" class="js-clear-search" title='{{localize "scene-dashboard-manager.button.clearSearch"}}'><i class="fas fa-xmark"></i></button>
+        </div>
+      </label>
+      <label>
+        <span>{{localize "scene-dashboard-manager.field.groupBy"}}</span>
+        <select name="groupBy" class="js-layout-control">{{selectOptions groupByChoices selected=layout.groupBy localize=false}}</select>
+      </label>
+      <label>
+        <span>{{localize "scene-dashboard-manager.field.statusFilter"}}</span>
+        <select name="statusFilter" class="js-layout-control">{{selectOptions statusFilterChoices selected=layout.statusFilter localize=true}}</select>
+      </label>
+      <div class="sdm-count-chip"><strong>{{scenesCount}}</strong><span>/ {{totalScenesCount}} {{localize "scene-dashboard-manager.ui.scenesShown"}}</span></div>
+    </section>
+
+    <div class="sdm-dashboard-shell">
+      <section class="sdm-scene-column">
+        {{#each groups}}
+          <article class="sdm-scene-group sdm-panel {{#if isCollapsed}}is-collapsed{{/if}}" data-group-key="{{key}}">
+            <button type="button" class="sdm-group-heading js-collapse-group">
+              <span><i class="fas {{#if isCollapsed}}fa-chevron-right{{else}}fa-chevron-down{{/if}}"></i> {{label}}</span>
+              <small>{{count}} {{localize "scene-dashboard-manager.ui.sceneCount"}}</small>
+            </button>
+            <div class="sdm-scene-grid">
+              {{#each scenes}}
+                <article class="sdm-scene-card status-{{status}} {{#if active}}is-active{{/if}}" data-scene-id="{{id}}">
+                  <div class="sdm-scene-thumb" {{#if thumbnail}}style="background-image: url('{{thumbnail}}')"{{/if}}>
+                    {{#unless thumbnail}}<i class="fas fa-map"></i>{{/unless}}
+                  </div>
+                  <div class="sdm-scene-main">
+                    <div class="sdm-scene-title-row">
+                      <div>
+                        <span class="sdm-status-pill">{{statusLabel}}</span>
+                        <h3>{{name}}</h3>
+                      </div>
+                      {{#if active}}<span class="sdm-live-chip"><i class="fas fa-broadcast-tower"></i> {{localize "scene-dashboard-manager.status.live"}}</span>{{/if}}
+                    </div>
+                    <div class="sdm-card-fields">
+                      <label><span>{{localize "scene-dashboard-manager.field.arc"}}</span><input type="text" name="arc" class="js-scene-field" value="{{arc}}" /></label>
+                      <label><span>{{localize "scene-dashboard-manager.field.status"}}</span><select name="status" class="js-scene-field">{{selectOptions statusChoices selected=status localize=true}}</select></label>
+                      <label class="sdm-wide"><span>{{localize "scene-dashboard-manager.field.beat"}}</span><input type="text" name="beat" class="js-scene-field" value="{{beat}}" placeholder='{{localize "scene-dashboard-manager.field.beatPlaceholder"}}' /></label>
+                      <label><span>{{localize "scene-dashboard-manager.field.transition"}}</span><select name="transitionId" class="js-scene-field">{{selectOptions transitionChoices selected=transitionId localize=false}}</select></label>
+                      <label><span>{{localize "scene-dashboard-manager.field.nextScene"}}</span><select name="nextSceneId" class="js-scene-field">{{selectOptions sceneChoices selected=nextSceneId localize=false}}</select></label>
+                      <label class="sdm-wide"><span>{{localize "scene-dashboard-manager.field.tags"}}</span><input type="text" name="tags" class="js-scene-field" value="{{tags}}" placeholder='{{localize "scene-dashboard-manager.field.tagsPlaceholder"}}' /></label>
+                      <label class="sdm-wide"><span>{{localize "scene-dashboard-manager.field.gmNote"}}</span><textarea name="gmNote" class="js-scene-field" rows="2" placeholder='{{localize "scene-dashboard-manager.field.gmNotePlaceholder"}}'>{{gmNote}}</textarea></label>
+                    </div>
+                    <div class="sdm-scene-actions">
+                      <button type="button" class="js-view-scene"><i class="fas fa-eye"></i> {{localize "scene-dashboard-manager.button.view"}}</button>
+                      <button type="button" class="js-activate-scene"><i class="fas fa-toggle-on"></i> {{localize "scene-dashboard-manager.button.activate"}}</button>
+                      <button type="button" class="sdm-primary-action js-transition-scene"><i class="{{transitionIcon}}"></i> {{localize "scene-dashboard-manager.button.transitionHere"}}</button>
+                      <button type="button" class="js-mark-played"><i class="fas fa-check"></i> {{localize "scene-dashboard-manager.button.markPlayed"}}</button>
+                    </div>
+                  </div>
+                </article>
+              {{/each}}
+            </div>
+          </article>
+        {{else}}
+          <section class="sdm-panel sdm-empty-state">
+            <h2>{{localize "scene-dashboard-manager.empty.title"}}</h2>
+            <p>{{localize "scene-dashboard-manager.empty.help"}}</p>
+          </section>
+        {{/each}}
+      </section>
+
+      <aside class="sdm-transition-column sdm-panel">
+        <div class="sdm-panel-heading">
+          <div>
+            <h2>{{localize "scene-dashboard-manager.ui.transitions"}}</h2>
+            <p>{{localize "scene-dashboard-manager.ui.transitionsHelp"}}</p>
+          </div>
+          <button type="button" class="js-add-transition"><i class="fas fa-plus"></i> {{localize "scene-dashboard-manager.button.add"}}</button>
+        </div>
+        <div class="sdm-transition-list">
+          {{#each transitionCards}}
+            <article class="sdm-transition-card {{#if isDefault}}is-default{{/if}}" data-transition-id="{{id}}">
+              <i class="{{icon}}"></i>
+              <div>
+                <strong>{{labelText}}</strong>
+                <p>{{summaryText}}</p>
+              </div>
+              <button type="button" class="js-set-default-transition" {{#if isDefault}}disabled{{/if}}>{{#if isDefault}}{{localize "scene-dashboard-manager.ui.default"}}{{else}}{{localize "scene-dashboard-manager.button.makeDefault"}}{{/if}}</button>
+            </article>
+          {{/each}}
+        </div>
+      </aside>
+    </div>
+  {{/unless}}
+</form>
